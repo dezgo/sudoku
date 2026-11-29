@@ -1240,7 +1240,17 @@ class Store {
   }
 
   private async afterSignIn(): Promise<void> {
-    await Promise.all([this.refreshGroups(), this.flushPending(), this.syncRemoteHistory()]);
+    await Promise.all([this.refreshGroups(), this.flushPending(), this.syncRemoteHistory(), this.claimDevice()]);
+  }
+
+  /** Games finished here while signed out move to the account (the crew sees them). */
+  private async claimDevice(): Promise<void> {
+    if (!this.token) return;
+    try {
+      await api.claimDevice(this.token, deviceId());
+    } catch {
+      /* best effort: retried on the next sign-in */
+    }
   }
 
   signOut(): void {
@@ -1332,8 +1342,8 @@ class Store {
     const remaining: Pending[] = [];
     for (const item of q) {
       try {
-        const { completed_at: _c, ...s } = item;
-        await api.postScore(this.token, s);
+        // Sent with its own solve time, so a month of signed-out dailies lands on the right days.
+        await api.postScore(this.token, item);
       } catch (e) {
         // Retry only transient failures; a 4xx will never succeed.
         if (e instanceof ApiError && (e.kind === 'offline' || e.status >= 500)) remaining.push(item);

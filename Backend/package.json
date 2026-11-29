@@ -12,11 +12,13 @@
     "db:migrate:remote": "wrangler d1 migrations apply sudoku --remote",
     "db:console:local": "wrangler d1 execute sudoku --local --command",
     "db:console:remote": "wrangler d1 execute sudoku --remote --command",
-    "build:web": "npm --prefix ../Web run build"
+    "build:web": "npm --prefix ../Web run build",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261110.1",
     "typescript": "^5.5.0",
+    "vitest": "^4.1.12",
     "wrangler": "^4.160.0"
   }
 }

@@ -23,6 +23,9 @@ export async function postScore(req: Request, env: Env): Promise<Response> {
     pencil_assists_used?: number;
     highlight_mistakes_was_on?: boolean;
     highlight_rules_was_on?: boolean;
+    // When it was solved, for a score queued while signed out and sent on
+    // sign-in. Trusted only between the puzzle's day and now.
+    completed_at?: number;
   }>(req);
 
   const puzzleId = body?.puzzle_id;
@@ -55,6 +58,7 @@ export async function postScore(req: Request, env: Env): Promise<Response> {
   if (!puzzle) return jsonError(404, 'unknown_puzzle');
 
   const now = Date.now();
+  const at = solvedAt(puzzleId, body?.completed_at, now);
   // INSERT OR IGNORE — composite PK (user_id, puzzle_id) makes resubmission a
   // no-op, so the offline pending-scores queue can retry safely. The user's
   // first submission is canonical; we don't overwrite with worse times.
@@ -70,7 +74,7 @@ export async function postScore(req: Request, env: Env): Promise<Response> {
       puzzleId,
       Math.round(elapsed),
       mistakes,
-      now,
+      at,
       hintsUsed,
       pencilAssistsUsed,
       highlightMistakesWasOn ? 1 : 0,
@@ -107,6 +111,17 @@ export async function postScore(req: Request, env: Env): Promise<Response> {
 
   const rank = (ahead?.c ?? 0) + 1;
   return jsonOk({ rank });
+}
+
+/**
+ * A queued score's own solve time, if believable: no earlier than the day
+ * before the puzzle's date (time zones) and not in the future. Otherwise now.
+ */
+export function solvedAt(puzzleId: number, claimed: unknown, now: number): number {
+  if (typeof claimed !== 'number' || !Number.isFinite(claimed)) return now;
+  const y = Math.floor(puzzleId / 10000), m = Math.floor(puzzleId / 100) % 100, d = puzzleId % 100;
+  const earliest = Date.UTC(y, m - 1, d) - 24 * 60 * 60 * 1000;
+  return claimed >= earliest && claimed <= now ? Math.round(claimed) : now;
 }
 
 /** Whose scores a leaderboard covers, as a JSON list of user ids — or null if I'm not allowed. */

@@ -168,3 +168,29 @@ export async function getMeGroups(req: Request, env: Env): Promise<Response> {
   }));
   return jsonOk(rows);
 }
+
+const DEVICE_RE = /^[A-Za-z0-9-]{8,64}$/;
+
+/**
+ * POST /v1/me/claim-device { device_id } — called right after sign-in. Games
+ * finished on this device while signed out were recorded as 'anon:<device>';
+ * this moves them to the account so the crew sees them, and links the
+ * device's usage history. (Daily scores come separately: the app queues them
+ * while signed out and sends them on sign-in.)
+ */
+export async function claimDevice(req: Request, env: Env): Promise<Response> {
+  const auth = await requireAuth(req, env);
+  if (auth instanceof Response) return auth;
+  const body = await readJson<{ device_id?: unknown }>(req);
+  const deviceId = body?.device_id;
+  if (typeof deviceId !== 'string' || !DEVICE_RE.test(deviceId)) return jsonError(400, 'bad_device');
+  const anon = `anon:${deviceId}`;
+  // OR IGNORE: a game already on the account (same board, same moment) stays as it is.
+  const r = await env.DB.batch([
+    env.DB.prepare('UPDATE OR IGNORE plays SET user_id = ? WHERE user_id = ?').bind(auth.user_id, anon),
+    env.DB.prepare('DELETE FROM plays WHERE user_id = ?').bind(anon),
+    env.DB.prepare('UPDATE usage_events SET user_id = ? WHERE device_id = ? AND user_id IS NULL').bind(auth.user_id, deviceId),
+    env.DB.prepare('UPDATE devices SET user_id = ? WHERE device_id = ? AND user_id IS NULL').bind(auth.user_id, deviceId),
+  ]);
+  return jsonOk({ plays: r[0]?.meta.changes ?? 0 });
+}

@@ -1,7 +1,7 @@
 import type { Env } from './types';
 import { jsonError } from './http';
 import { authStart, authVerify } from './auth';
-import { deleteMe, getMe, getMeGroups, getMeScores, putMe } from './me';
+import { deleteMe, getMe, getMeGroups, getMeScores, putMe, claimDevice } from './me';
 import {
   createGroup,
   getGroupMembers,
@@ -164,6 +164,7 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   if (path === '/v1/me' && method === 'DELETE') return deleteMe(req, env);
   if (path === '/v1/me/groups' && method === 'GET') return getMeGroups(req, env);
   if (path === '/v1/me/scores' && method === 'GET') return getMeScores(req, env);
+  if (path === '/v1/me/claim-device' && method === 'POST') return claimDevice(req, env);
 
   if (path === '/v1/groups' && method === 'POST') return createGroup(req, env);
   if (path === '/v1/groups/join' && method === 'POST') return joinGroup(req, env);

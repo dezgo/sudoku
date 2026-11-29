@@ -316,7 +316,8 @@ export const api = {
   inviteFrom: (code: string) => send<{ name: string | null }>(`invite/${encodeURIComponent(code)}`, 'GET', null),
   crewNote: (t: string, userId: string, note: string) => send<void>(`crew/notes/${userId}`, 'PUT', t, { note }),
   crewRemove: (t: string, userId: string) => send<void>(`crew/${userId}`, 'DELETE', t),
-  postScore: (t: string, s: ScoreSubmission) => send<{ rank: number }>('scores', 'POST', t, s).then((r) => r.rank),
+  claimDevice: (t: string, device_id: string) => send<{ plays: number }>('me/claim-device', 'POST', t, { device_id }),
+  postScore: (t: string, s: ScoreSubmission & { completed_at?: number }) => send<{ rank: number }>('scores', 'POST', t, s).then((r) => r.rank),
   groupScores: (t: string, groupId: string, puzzleId: number) =>
     send<LeaderboardEntry[]>(`groups/${groupId}/scores/${puzzleId}`, 'GET', t),
   groupStandings: (t: string, groupId: string, from: number, to: number) =>
