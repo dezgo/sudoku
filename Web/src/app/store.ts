@@ -74,6 +74,7 @@ export type Sheet =
   | { kind: 'whatsNew' }
   | { kind: 'invite'; code: string }
   | { kind: 'inviteQr' }
+  | { kind: 'linkDevice'; code?: string }
   | { kind: 'watch'; id: string; name: string };
 
 
@@ -1208,6 +1209,17 @@ class Store {
     this.identity = { user: r.user, token: r.token };
     writeJSON(KEYS.identity, this.identity);
     this.clearPendingSignIn();
+    this.emit();
+    void this.afterSignIn();
+    return r.needs_display_name || !r.user.display_name;
+  }
+
+  /** Signed in by another device approving this one's code. Returns true when it still needs a display name. */
+  signedInByLink(r: { token: string; user: ApiUser; needs_display_name: boolean }): boolean {
+    this.identity = { user: r.user, token: r.token };
+    writeJSON(KEYS.identity, this.identity);
+    this.clearPendingSignIn();
+    track('feature', { f: 'signed_in_by_link' });
     this.emit();
     void this.afterSignIn();
     return r.needs_display_name || !r.user.display_name;

@@ -1,3 +1,4 @@
+import { LinkDeviceSheet } from '../ui/DeviceLink';
 import { useEffect } from 'preact/hooks';
 import { store, useStore, type Sheet } from './store';
 import { warmBuffers } from './puzzles';
@@ -58,6 +59,8 @@ function renderSheet(sheet: Sheet, i: number) {
       return <InviteSheet key={i} code={sheet.code} />;
     case 'inviteQr':
       return <InviteQrSheet key={i} />;
+    case 'linkDevice':
+      return <LinkDeviceSheet key={i} code={sheet.code} />;
     case 'whatsNew':
       return <WhatsNewSheet key={i} />;
     case 'person':
@@ -96,6 +99,18 @@ function handleAppHandoff() {
   if (!m) return;
   history.replaceState(null, '', location.pathname + location.search);
   void store.adoptToken(decodeURIComponent(m[1]));
+}
+
+/**
+ * `/play/?link=K7P4QM` — another device's sign-in QR, read by the phone's own
+ * camera app instead of the in-app scanner. Works where that opens the same
+ * storage as the app (Android); otherwise the sheet says where to scan from.
+ */
+function handleDeviceLink() {
+  const code = new URLSearchParams(location.search).get('link');
+  if (!code) return;
+  history.replaceState(null, '', location.pathname);
+  store.open({ kind: 'linkDevice', code });
 }
 
 /** `/play/?game=<id>` — the iPhone app opening a multiplayer game from a notification. */
@@ -143,6 +158,7 @@ export function App() {
     handleGameLink();
     handleGroupLink();
     handleShareLink();
+    handleDeviceLink();
   }, []);
 
   // Inside the iPhone app: tell the shell who's signed in, so it can register

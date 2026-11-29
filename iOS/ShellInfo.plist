@@ -8,6 +8,9 @@
 	<array>
 		<string>sudokucrew.com</string>
 	</array>
+	<!-- 2.1: scan another device's sign-in code (Settings → Sign in another device). -->
+	<key>NSCameraUsageDescription</key>
+	<string>Scan the code shown on another device to sign it in to your account.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 </dict>

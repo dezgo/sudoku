@@ -2159,3 +2159,36 @@ div.crew-note,
 .invite-qr p {
   margin: 0 8px;
 }
+
+/* Sign in another device (DeviceLink.tsx) */
+.link-or {
+  margin-top: 18px;
+  text-align: center;
+}
+.link-signin {
+  text-align: center;
+}
+.link-signin .qr {
+  display: block;
+  width: min(60vw, 220px);
+  height: auto;
+  margin: 4px auto 10px;
+  border-radius: 12px;
+}
+.link-code {
+  font: 700 26px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.12em;
+  text-align: center;
+  margin: 4px 0 10px;
+}
+.link-scanner {
+  text-align: center;
+  margin-bottom: 8px;
+}
+.link-scanner video {
+  width: 100%;
+  max-height: 50vh;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #000;
+}

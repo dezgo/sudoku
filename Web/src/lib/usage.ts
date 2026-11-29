@@ -33,7 +33,7 @@ export function deviceId(): string {
   return id;
 }
 
-function platform(): string {
+export function platform(): string {
   const ua = navigator.userAgent;
   if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ipad';
   if (/iPhone|iPod/.test(ua)) return 'iphone';

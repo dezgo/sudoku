@@ -274,6 +274,18 @@ export const api = {
   authStart: (email: string) => send<void>('auth/start', 'POST', null, { email }),
   authVerify: (email: string, code: string) =>
     send<{ token: string; user: ApiUser; needs_display_name: boolean }>('auth/verify', 'POST', null, { email, code }),
+  // Sign in a new device from a signed-in one (see Backend/src/link.ts).
+  linkStart: (platform: string) =>
+    send<{ code: string; secret: string; expires_at: number }>('auth/link', 'POST', null, { platform }),
+  linkPoll: (code: string, secret: string) =>
+    send<{ status: 'waiting' } | { status: 'approved'; token: string; user: ApiUser; needs_display_name: boolean }>(
+      'auth/link/poll',
+      'POST',
+      null,
+      { code, secret },
+    ),
+  linkLookup: (t: string, code: string) => send<{ platform: string | null }>(`auth/link/${encodeURIComponent(code)}`, 'GET', t),
+  linkApprove: (t: string, code: string) => send<void>('auth/link/approve', 'POST', t, { code }),
   me: (t: string) => send<{ user: ApiUser }>('me', 'GET', t).then((r) => r.user),
   putMe: (t: string, display_name: string) =>
     send<{ user: ApiUser }>('me', 'PUT', t, { display_name }).then((r) => r.user),

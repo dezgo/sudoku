@@ -15,6 +15,7 @@ export const CHANGES: Change[] = [
       'On iPhone, Home now points you to the Sudoku Crew app on the App Store. Sign in there with the same email and your account comes with you.',
       'Coach is now the Academy. Never played Sudoku? It starts from the very beginning — the rule, your first numbers, scanning, pencil marks — with a board to try each one on, then your first puzzle. Played before? Tell it how much and it starts you further along.',
       'Getting the Android app is clearer: one page walks you through the two steps (join the testers group, then Become a tester on Google Play).',
+      'Sign in on a computer or another device without an email code: tap Sign in there, then on your phone go to Settings → Sign in another device and scan the code it shows (or type it).',
       'Played without signing in? When you sign in, the games you finished on that phone come with you: your dailies count on the days you played them, and your crew sees them.',
     ],
   },

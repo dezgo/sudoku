@@ -21,6 +21,7 @@ import { createSharedPuzzle, getSharedPuzzle, SHARE_NAME_RE } from './shared';
 import { postFeedback } from './feedback';
 import { postUsage, pruneUsage } from './usage';
 import { crewInvitePage, getInvite } from './crew-invite';
+import { linkApprove, linkLookup, linkPoll, linkStart } from './link';
 import { acceptRequest, getMyInvite, ignoreRequest, introduce, joinCrew, putNote, removeFromCrew } from './crew';
 import { getCrew, getEveryone, postPlay, postPulse, prunePresence, ratePlay } from './plays';
 import { getAdminReport, sendWeeklyReport } from './report';
@@ -158,6 +159,10 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
 
   if (path === '/v1/auth/start' && method === 'POST') return authStart(req, env);
   if (path === '/v1/auth/verify' && method === 'POST') return authVerify(req, env);
+  if (path === '/v1/auth/link' && method === 'POST') return linkStart(req, env);
+  if (path === '/v1/auth/link/poll' && method === 'POST') return linkPoll(req, env);
+  if (path === '/v1/auth/link/approve' && method === 'POST') return linkApprove(req, env);
+  if (path.startsWith('/v1/auth/link/') && method === 'GET') return linkLookup(req, env, decodeURIComponent(path.slice('/v1/auth/link/'.length)));
 
   if (path === '/v1/me' && method === 'GET') return getMe(req, env);
   if (path === '/v1/me' && method === 'PUT') return putMe(req, env);

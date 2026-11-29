@@ -10,6 +10,8 @@ import { FIRST_DAILY_ID, isCatchUp } from '../lib/streaks';
 import { Icon } from './icons';
 import { Segmented, Sheet, shareText, Toggle } from './Sheet';
 import { inviteFriend } from './Crew';
+import { PhoneSignIn } from './DeviceLink';
+import { platform } from '../lib/usage';
 
 function errorCopy(e: unknown, fallback: string): string {
   if (e instanceof ApiError) {
@@ -34,6 +36,8 @@ export function SignInSheet({ then }: { then?: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [resendAt, setResendAt] = useState(pending ? pending.sentAt + 30_000 : 0);
+  // On a computer the phone is usually the signed-in one, so its code shows straight away.
+  const [byPhone, setByPhone] = useState(() => platform() === 'computer');
   const [, tick] = useState(0);
 
   useEffect(() => {
@@ -230,6 +234,20 @@ export function SignInSheet({ then }: { then?: () => void }) {
           </div>
         )}
       </form>
+      {step === 'email' && (
+        <div class="link-or">
+          {byPhone ? (
+            <>
+              <div class="section-title">Or sign in from your phone</div>
+              <PhoneSignIn onSignedIn={(needsName) => (needsName ? setStep('name') : void finish())} />
+            </>
+          ) : (
+            <button type="button" class="link" onClick={() => setByPhone(true)}>
+              Signed in on another phone? Use a code instead
+            </button>
+          )}
+        </div>
+      )}
     </Sheet>
   );
 }
@@ -360,6 +378,14 @@ export function SettingsSheet() {
               <Icon name="person" size={20} />
               <span class="grow">{s.identity.user.display_name ?? 'No display name'}</span>
             </div>
+            <button class="row" onClick={() => s.open({ kind: 'linkDevice' })}>
+              <Icon name="download" size={18} />
+              <span class="grow">
+                <div>Sign in another device</div>
+                <div class="sub">A computer, tablet or new phone: scan its code</div>
+              </span>
+              <span class="muted">›</span>
+            </button>
             <button class="row" onClick={() => s.signOut()}>
               <span class="grow" style={{ color: 'var(--accent)' }}>
                 Sign out

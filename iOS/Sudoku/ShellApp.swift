@@ -55,7 +55,8 @@ final class ShellModel: NSObject, ObservableObject, WKScriptMessageHandler, WKNa
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
         config.limitsNavigationsToAppBoundDomains = true
-        config.applicationNameForUserAgent = "SudokuCrewApp/ios"
+        // "SudokuCrewCamera": 2.1+, the web app may offer the code scanner.
+        config.applicationNameForUserAgent = "SudokuCrewApp/ios SudokuCrewCamera/1"
         webView = WKWebView(frame: .zero, configuration: config)
         super.init()
         config.userContentController.add(WeakHandler(self), name: "sudokuShell")
@@ -174,6 +175,14 @@ final class ShellModel: NSObject, ObservableObject, WKScriptMessageHandler, WKNa
     }
 
     // If iOS throws the page away in the background, bring it back.
+    /// The sign-in code scanner (getUserMedia). Our own site and the camera only; iOS still asks
+    /// the player once, using NSCameraUsageDescription.
+    func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+                 initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType,
+                 decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+        decisionHandler(origin.host == "sudokucrew.com" && type == .camera ? .grant : .deny)
+    }
+
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         webView.reload()
     }
