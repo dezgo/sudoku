@@ -188,7 +188,8 @@ function render(data) {
   for (const row of r.grid) {
     if (row.kind !== 'player' && row.kind !== section) { section = row.kind; g += '<div class="sect ' + row.kind + '">' + sectName[row.kind] + '</div>'; }
     const last = ago(row.lastActive, tz);
-    const sub = row.kind === 'quiet' ? 'last played ' + last : row.otherGames ? row.otherGames + ' other game' + (row.otherGames === 1 ? '' : 's') : '';
+    const games = row.otherGames ? row.otherGames + ' other game' + (row.otherGames === 1 ? '' : 's') : '';
+    const sub = row.kind === 'quiet' ? 'last played ' + last : [row.via, games].filter(Boolean).join(' · ');
     g += '<div class="name" title="' + esc(row.name) + '">' + esc(row.name) + (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</div>';
     g += list.map((d) => '<div class="cell"><div class="dot ' + (row.marks[d] || '') + '" title="' + esc(fmtDay(d, { weekday: 'short', day: 'numeric', month: 'short' })) + (row.marks[d] === 'daily' ? ': solved a daily' : row.marks[d] ? ': played' : '') + '"></div></div>').join('');
     g += '<div class="end"><b>' + row.dailies + '</b></div>';
@@ -222,7 +223,7 @@ function render(data) {
     ? '<div class="split">' + plats.map(([, n], i) => '<i style="width:' + (n / tot) * 100 + '%;background:' + pcol[i % 5] + '"></i>').join('') + '</div>'
       + '<div class="keys">' + plats.map(([p, n], i) => '<span><i style="background:' + pcol[i % 5] + '"></i>' + esc(L.platform[p] || p) + ' <b>' + n + '</b></span>').join('') + '</div>'
       + '<div class="split" style="margin-top:14px"><i style="width:' + (r.devices.installed / tot) * 100 + '%;background:var(--accent)"></i></div>'
-      + '<div class="keys"><span><i style="background:var(--accent)"></i>Home-screen app <b>' + r.devices.installed + '</b></span><span><i style="background:var(--empty)"></i>Browser tab <b>' + r.devices.browser + '</b></span></div>'
+      + '<div class="keys"><span><i style="background:var(--accent)"></i>Installed <b>' + r.devices.installed + '</b> (store app ' + r.devices.storeApp + ')</span><span><i style="background:var(--empty)"></i>Browser tab <b>' + r.devices.browser + '</b></span></div>'
       + '<p class="muted" style="margin-top:12px">' + r.devices.avgPerDay + ' devices open it on an average day.</p>'
     : '<p class="muted">None recorded yet.</p>';
   html += '<div class="cols"><section class="card"><h2>Devices <small>' + r.devices.total + ' in all</small></h2>' + dev + '</section>'

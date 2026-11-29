@@ -22,7 +22,7 @@ const MAX_PER_DEVICE_DAY = 2000;
 const DAY = 24 * 60 * 60 * 1000;
 
 interface Body {
-  device?: { id?: unknown; platform?: unknown; standalone?: unknown; build?: unknown };
+  device?: { id?: unknown; platform?: unknown; standalone?: unknown; store_app?: unknown; build?: unknown };
   events?: unknown;
 }
 
@@ -38,6 +38,9 @@ export async function postUsage(req: Request, env: Env): Promise<Response> {
       ? body!.device!.platform
       : null;
   const standalone = body!.device!.standalone === true ? 1 : 0;
+  // Inside the Play / App Store app. Android shares one device id between that
+  // app and Chrome, so this is whichever it was opened in last.
+  const storeApp = body!.device!.store_app === true ? 1 : 0;
   const build = typeof body!.device!.build === 'string' ? body!.device!.build.slice(0, 80) : null;
   const userId = await optionalUser(req, env);
 
@@ -65,15 +68,16 @@ export async function postUsage(req: Request, env: Env): Promise<Response> {
 
   const stmts: D1PreparedStatement[] = [
     env.DB.prepare(
-      `INSERT INTO devices (device_id, user_id, platform, standalone, build, first_seen_at, last_seen_at)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?6)
+      `INSERT INTO devices (device_id, user_id, platform, standalone, build, first_seen_at, last_seen_at, store_app)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?6, ?7)
        ON CONFLICT(device_id) DO UPDATE SET
          user_id = COALESCE(?2, devices.user_id),
          platform = COALESCE(?3, devices.platform),
          standalone = ?4,
+         store_app = ?7,
          build = COALESCE(?5, devices.build),
          last_seen_at = ?6`,
-    ).bind(deviceId, userId, platform, standalone, build, now),
+    ).bind(deviceId, userId, platform, standalone, build, now, storeApp),
   ];
   for (const e of events.slice(0, room)) {
     stmts.push(

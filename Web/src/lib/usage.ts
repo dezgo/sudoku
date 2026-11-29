@@ -84,7 +84,7 @@ export async function flushUsage(leaving = false): Promise<void> {
       keepalive: leaving,
       headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify({
-        device: { id: deviceId(), platform: platform(), standalone: standalone(), build: build() },
+        device: { id: deviceId(), platform: platform(), standalone: standalone(), store_app: inStoreApp(), build: build() },
         events: batch,
       }),
     });

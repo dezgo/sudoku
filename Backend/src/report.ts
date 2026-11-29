@@ -23,6 +23,8 @@ export interface Report {
     signedIn: number;
     anonymous: number;
     installed: number;
+    /** Of those installed, how many opened it in the Play / App Store app. */
+    storeApp: number;
     browser: number;
     byPlatform: Record<string, number>;
     avgPerDay: number;
@@ -54,6 +56,8 @@ export interface Report {
     dailies: number;
     otherGames: number;
     lastActive: number | null;
+    /** How they open it, e.g. "Android Play app", "iPhone browser" (several joined with " + "). */
+    via: string;
   }[];
   /** People active on each day of dayList (signed-in players + account-less devices). */
   perDay: number[];
@@ -110,11 +114,12 @@ export async function buildReport(env: Env, lastDay: string, days: number): Prom
       )
       .bind(prevFrom, from)
       .first<{ devices: number; users: number; anon: number }>(),
-    db.prepare('SELECT device_id, user_id, platform, standalone FROM devices WHERE last_seen_at >= ?').bind(from).all<{
+    db.prepare('SELECT device_id, user_id, platform, standalone, store_app FROM devices WHERE last_seen_at >= ?').bind(from).all<{
       device_id: string;
       user_id: string | null;
       platform: string | null;
       standalone: number;
+      store_app: number;
     }>(),
     db
       .prepare(
@@ -176,12 +181,14 @@ export async function buildReport(env: Env, lastDay: string, days: number): Prom
   const devInfo = new Map(devRes.results.map((d) => [d.device_id, d]));
   const byPlatform: Record<string, number> = {};
   let installed = 0;
+  let storeApp = 0;
   let signedInDevices = 0;
   for (const id of activeDevices) {
     const d = devInfo.get(id);
     const p = d?.platform ?? 'unknown';
     byPlatform[p] = (byPlatform[p] ?? 0) + 1;
     if (d?.standalone) installed++;
+    if (d?.store_app) storeApp++;
     if (deviceUser.get(id)) signedInDevices++;
   }
   const dayDevicePairs = new Set(opens.map((e) => `${e.day}|${e.device_id}`)).size;
@@ -323,7 +330,9 @@ export async function buildReport(env: Env, lastDay: string, days: number): Prom
     const marks: Record<string, 'daily' | 'played'> = {};
     for (const d of personDays.get(uid)!) marks[d] = dailyDays.get(uid)?.has(d) ? 'daily' : 'played';
     const name = nameOf(uid);
+    const via = [...new Set(devRes.results.filter((d) => d.user_id === uid).map(deviceLabel))].join(' + ');
     grid.push({
+      via,
       name,
       kind: quietNames.has(name) ? 'quiet' : 'player',
       marks,
@@ -345,12 +354,13 @@ export async function buildReport(env: Env, lastDay: string, days: number): Prom
       const mode = detail(e).mode;
       if (mode === 'daily' || mode === 'past_daily') marks[e.day] = 'daily';
     }
-    const base = `${PLATFORM_LABEL[d?.platform ?? 'unknown'] ?? 'Device'}${d?.standalone ? ' app' : ''}`;
+    const base = d ? deviceLabel(d) : 'Device';
     const n = (sameName.get(base) ?? 0) + 1;
     sameName.set(base, n);
     grid.push({
       name: n > 1 ? `${base} ${n}` : base,
       kind: 'anon',
+      via: '',
       marks,
       daysActive: deviceDays.get(id)?.size ?? 0,
       dailies: Object.values(marks).filter((m) => m === 'daily').length,
@@ -360,7 +370,7 @@ export async function buildReport(env: Env, lastDay: string, days: number): Prom
   }
   for (const q of quiet)
     if (!grid.some((g) => g.name === q.name))
-      grid.push({ name: q.name, kind: 'quiet', marks: {}, daysActive: 0, dailies: 0, otherGames: 0, lastActive: q.lastActive });
+      grid.push({ name: q.name, kind: 'quiet', via: '', marks: {}, daysActive: 0, dailies: 0, otherGames: 0, lastActive: q.lastActive });
   const kindOrder = { player: 0, anon: 1, quiet: 2 };
   grid.sort(
     (a, b) =>
@@ -382,6 +392,7 @@ export async function buildReport(env: Env, lastDay: string, days: number): Prom
       signedIn: signedInDevices,
       anonymous: anonIds.length,
       installed,
+      storeApp,
       browser: activeDevices.size - installed,
       byPlatform,
       // Averaged only over the days tracking has been running.
@@ -452,6 +463,13 @@ const SCREEN_LABEL: Record<string, string> = {
   groupMembers: 'Group members',
   crew: 'Crew feed',
 };
+/** "Android Play app", "Android web app" (home screen), "iPhone browser"… */
+export function deviceLabel(d: { platform: string | null; standalone: number; store_app: number }): string {
+  const p = PLATFORM_LABEL[d.platform ?? 'unknown'] ?? 'Device';
+  if (d.store_app) return `${p} ${d.platform === 'android' ? 'Play' : 'App Store'} app`;
+  return `${p} ${d.standalone ? 'web app' : 'browser'}`;
+}
+
 const PLATFORM_LABEL: Record<string, string> = {
   iphone: 'iPhone',
   ipad: 'iPad',
@@ -508,7 +526,7 @@ export function reportSections(r: Report, tz: string): Section[] {
   ];
   if (r.devices.total)
     lines.push(
-      `${r.devices.total} devices opened the app — ${r.devices.installed} as a home-screen app, ${r.devices.browser} in a browser. ${plat}.`,
+      `${r.devices.total} devices opened the app — ${r.devices.installed} as an app (${r.devices.storeApp} of them the Play or App Store app), ${r.devices.browser} in a browser. ${plat}.`,
       `On an average day, ${r.devices.avgPerDay} devices opened it.`,
     );
   if (!r.trackingSince || r.trackingSince > r.from)
