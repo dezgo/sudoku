@@ -11,6 +11,8 @@ Work autonomously, make sensible assumptions, save questions for the end, and re
 
 ## Pending Tasks
 
+- **⏳ Dad (Pop550) to sign in on his Android phone** (2026-11-29). He's played the daily every day since 30 Oct signed out, so his account looks idle. Signing in now brings that history across (claim-device + queued dailies with their real dates, commit bbe9d1b). Backend tests live in `Backend/test` (`npm test` in Backend).
+
 ### Blocking / infrastructure
 
 - **✅ Done: npm repaired** (Node 24 LTS / npm 11). `wrangler deploy` and `wrangler tail` both work; used heavily on 2026-10-25.
