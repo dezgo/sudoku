@@ -16,6 +16,8 @@ export interface CellLook {
   /** Co-op: placed by another player / where another player is looking. */
   partner?: boolean;
   partnerSel?: boolean;
+  /** Academy: the row, column or box a lesson task is about. */
+  zone?: boolean;
 }
 
 type Kind = TutorHighlight['kind'];
@@ -72,6 +74,7 @@ export function Board({
             else if (l.sel) cls.push('sel');
             else if (l.match) cls.push('match');
             else if (l.peer) cls.push('peer');
+            else if (l.zone) cls.push('zone');
             if (l.ghost && !t) cls.push('ghost');
             if (l.locked) cls.push('locked');
             if (l.err) cls.push('err');

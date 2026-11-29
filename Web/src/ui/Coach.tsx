@@ -57,7 +57,18 @@ export function CoachSheet() {
   );
 }
 
-function CoachPlay({ scenario, onBack }: { scenario: CoachScenario; onBack: () => void }) {
+export function CoachPlay({
+  scenario,
+  onBack,
+  backLabel = 'Coach',
+  onNext,
+}: {
+  scenario: CoachScenario;
+  onBack: () => void;
+  backLabel?: string;
+  /** Academy: go straight on to the next lesson. */
+  onNext?: () => void;
+}) {
   const s = useStore();
   const expected = useMemo(() => expectedHint(scenario)!, [scenario]);
   const example = useMemo(() => exampleHint(scenario)!, [scenario]);
@@ -124,7 +135,7 @@ function CoachPlay({ scenario, onBack }: { scenario: CoachScenario; onBack: () =
       left={
         <button class="link" onClick={onBack}>
           <span style={{ display: 'inline-flex', alignItems: 'center' }}>
-            <Icon name="chevronLeft" size={18} /> Coach
+            <Icon name="chevronLeft" size={18} /> {backLabel}
           </span>
         </button>
       }
@@ -221,9 +232,20 @@ function CoachPlay({ scenario, onBack }: { scenario: CoachScenario; onBack: () =
                 <Icon name="trophy" size={52} />
               </div>
               <b>Nice — {scenario.title} cleared.</b>
-              <button class="btn primary" onClick={onBack}>
-                Back to Coach
-              </button>
+              {onNext ? (
+                <>
+                  <button class="btn primary" onClick={onNext}>
+                    Next lesson
+                  </button>
+                  <button class="link" onClick={onBack}>
+                    Back to {backLabel}
+                  </button>
+                </>
+              ) : (
+                <button class="btn primary" onClick={onBack}>
+                  Back to {backLabel}
+                </button>
+              )}
             </div>
           ) : (
             <div class="pad" style={{ margin: '0 auto' }}>

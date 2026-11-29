@@ -125,6 +125,8 @@ class Store {
   groups: GroupListItem[] = readJSON<GroupListItem[]>(KEYS.groups, []);
   daily: DailyCache | null = readJSON<DailyCache | null>(KEYS.dailyCache, null);
   coachCompleted: Record<string, boolean> = readJSON(KEYS.coach, {});
+  /** Academy: the answer to "How much Sudoku have you played?" (null = not asked yet). */
+  academyLevel: string | null = readJSON<string | null>(KEYS.academyLevel, null);
 
   phase: Phase = 'home';
   sheets: Sheet[] = [];
@@ -1346,6 +1348,13 @@ class Store {
     if (!this.coachCompleted[technique]) track('feature', { f: 'coach_done', technique });
     this.coachCompleted = { ...this.coachCompleted, [technique]: true };
     writeJSON(KEYS.coach, this.coachCompleted);
+    this.emit();
+  }
+
+  setAcademyLevel(level: string | null): void {
+    if (level) track('feature', { f: 'academy_level', level });
+    this.academyLevel = level;
+    writeJSON(KEYS.academyLevel, level);
     this.emit();
   }
 

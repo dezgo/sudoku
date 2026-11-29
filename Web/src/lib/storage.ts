@@ -16,6 +16,7 @@ export const KEYS = {
   dailyCache: 'sudoku.daily_cache.v1',
   pendingScores: 'sudoku.pending_scores.v1',
   coach: 'sudoku.coach.completed.v1',
+  academyLevel: 'sudoku.academy.level.v1',
   nextId: 'sudoku.next_id.v1',
   pendingSignIn: 'sudoku.pending_sign_in.v1',
   coop: 'sudoku.coop.v1',

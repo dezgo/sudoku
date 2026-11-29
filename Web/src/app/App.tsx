@@ -6,7 +6,7 @@ import { api } from '../lib/api';
 import { applyColors } from '../lib/colors';
 import { Home } from '../ui/Home';
 import { Play } from '../ui/Play';
-import { CoachSheet } from '../ui/Coach';
+import { AcademySheet } from '../ui/Academy';
 import { InviteQrSheet } from '../ui/InviteQr';
 import { CrewSheet, EveryoneSheet, InviteSheet, PersonSheet, WhatsNewSheet } from '../ui/Crew';
 import { WatchSheet } from '../ui/Watch';
@@ -39,7 +39,7 @@ function renderSheet(sheet: Sheet, i: number) {
     case 'groupOnboarding':
       return <GroupOnboardingSheet key={i} mode={sheet.mode} />;
     case 'coach':
-      return <CoachSheet key={i} />;
+      return <AcademySheet key={i} />;
     case 'history':
       return <HistorySheet key={i} />;
     case 'multiplayer':

@@ -443,6 +443,9 @@ select:focus-visible {
 .cell.t-focus {
   background: var(--t-focus);
 }
+.cell.zone {
+  background: var(--t-focus);
+}
 .cell.t-elim {
   background: var(--t-elim);
 }
@@ -1156,6 +1159,88 @@ button.row:active {
   padding: 12px 14px;
   margin-bottom: 12px;
   line-height: 1.4;
+}
+
+/* ---------- Academy ---------- */
+
+.academy-next {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 16px;
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.academy-next .sub {
+  font-size: 0.8rem;
+  color: var(--text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+.academy-next-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.academy-tag {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.72rem;
+}
+.academy-tag.quiet {
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.row.academy-current {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.academy-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 2px 0 10px;
+}
+.academy-dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--surface-2);
+}
+.academy-dots span.done {
+  background: var(--text-2);
+}
+.academy-dots span.on {
+  background: var(--accent);
+}
+.academy-task .mini-board {
+  /* Keep the pad on screen on a phone: the board gives way first. */
+  width: min(100%, clamp(250px, calc(100dvh - 390px), 360px));
+  margin: 6px auto;
+}
+.academy-task .coach-intro {
+  margin-bottom: 6px;
+}
+.academy-msg {
+  min-height: 1.4em;
+  text-align: center;
+  margin: 4px 0 10px;
+  color: var(--text-2);
+  line-height: 1.35;
+}
+.academy-msg.bad {
+  color: var(--error);
+}
+.academy-msg.good {
+  color: var(--success);
+  font-weight: 600;
 }
 
 /* ---------- Calendar ---------- */

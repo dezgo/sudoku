@@ -445,6 +445,16 @@ Validation: every scenario is checked at runtime — if `TutorEngine.findHint(sc
 
 **v1 ships 7 scenarios** (Naked Single, Hidden Single, Naked Pair, Pointing Pair, Box-Line Reduction, Hidden Pair, Naked Triple). The remaining 7 techniques (Hidden Triple, X-Wing, XY-Wing, Swordfish, Naked Quad, Hidden Quad, Jellyfish) require hand-crafted boards where the target fires as the *first* useful move under `findHint` — the test boards in `TutorTests` use direct `find*` calls and let simpler patterns slip through `findHint`. Coming in a follow-up.
 
+
+### 13.11b Academy (web app, Nov 2026)
+
+The home-screen **Academy** button (was "Coach") opens a learning path that wraps Coach mode. First visit asks "How much Sudoku have you played?" (never / know the rules but get stuck / Easy / Medium / Hard) and starts the player at the matching point; earlier chapters fold into one optional "Earlier lessons" row. "Change where I start" re-asks. Stored locally in `sudoku.academy.level.v1`.
+
+Chapters, in order (`Web/src/engine/academy.ts` `CHAPTERS`): **The basics** (How Sudoku works · The last empty square · Scanning for a number · Only one number fits · Pencil marks · Your first puzzle) → Singles with pencil marks → Pairs and pointing (→ Try a Medium) → Triples and quads → Shapes across the board → Wings (→ Try a Hard) → Expert moves (→ Take on an Expert). Technique lessons are the Coach scenarios above; any that fail validation drop out of the path.
+
+Basics lessons are step lists: *read* steps (text, optional board with tutor highlights), *place* tasks (place one number; a wrong number says why — "There's already a 4 in that row" with the clash in red; a correct number elsewhere is kept and praised) and *pencil* tasks (pencil every possible number into one square). Every task has **Show me**. Boards come from one valid solved grid, relabelled and shuffled per task, so they're always legal; a unit test checks every task's answer is forced from what's on the board.
+
+Completion shares the Coach map (`sudoku.coach.completed.v1`, basics ids prefixed `basics.`). Puzzle steps open a new game at that tier and count as done once the player has any solved puzzle of that tier in history. Home shows "New to Sudoku? Learn from scratch here." under the button until the player has solved anything or finished a lesson.
 ### 13.11b Hardware keyboard
 
 The Playing screen accepts hardware-keyboard input on both iOS and Android — useful in simulators, on iPad with a Magic Keyboard, on tablets with attached keyboards, and for accessibility setups.

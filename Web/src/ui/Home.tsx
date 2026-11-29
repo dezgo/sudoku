@@ -97,8 +97,11 @@ export function Home() {
           <Icon name="plus" size={20} /> New Game
         </button>
         <button class="btn" onClick={() => s.open({ kind: 'coach' })}>
-          <Icon name="cap" size={20} /> Coach
+          <Icon name="cap" size={20} /> Academy
         </button>
+        {s.history.length === 0 && Object.keys(s.coachCompleted).length === 0 && (
+          <div class="caption">New to Sudoku? Learn from scratch here.</div>
+        )}
       </div>
 
       <button class="link quiet-link" onClick={() => inviteFriend()}>
