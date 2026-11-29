@@ -17,11 +17,10 @@ const DISMISS_KEY = 'sudoku.install_hint_dismissed.v1';
 // there a Safari tab can still show the tip — it's genuinely not the app.)
 const INSTALLED_KEY = 'sudoku.installed.v1';
 // Android players in the browser (or a home-screen web app) get offered the
-// Google Play app instead. It's in early access (closed test), so joining
-// takes two steps: the testers group, then the Play testing page.
+// Google Play app instead. It's in early access (closed test): the guide page
+// walks them through joining the testers group, then Become a tester on Play.
 const ANDROID_APP_DISMISS_KEY = 'sudoku.android_app_hint_dismissed.v1';
-const TESTERS_GROUP_URL = 'https://groups.google.com/g/apptesters26';
-const PLAY_TEST_URL = 'https://play.google.com/apps/testing/com.derekgillett.sudoku';
+const EARLY_ACCESS_URL = 'https://testers.appfoundry.cc/sudoku';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -67,21 +66,10 @@ function AndroidAppHint({ onDismiss }: { onDismiss: () => void }) {
     <div class="install-hint">
       <Icon name="download" size={20} />
       <div style={{ flex: 1 }}>
-        <b>Sudoku Crew is on Google Play</b> — in early access. Two quick steps, and your account comes with you:
-        <ol class="install-steps">
-          <li>
-            <a href={TESTERS_GROUP_URL} target="_blank" rel="noopener" onClick={open('group')}>
-              Join the testers group
-            </a>{' '}
-            (tap Join)
-          </li>
-          <li>
-            <a href={PLAY_TEST_URL} target="_blank" rel="noopener" onClick={open('play')}>
-              Get it on Google Play
-            </a>{' '}
-            (tap Become a tester, then install)
-          </li>
-        </ol>
+        <b>Sudoku Crew is on Google Play</b> — in early access, and your account comes with you.{' '}
+        <a href={EARLY_ACCESS_URL} target="_blank" rel="noopener" onClick={open('signup')}>
+          Get early access
+        </a>
       </div>
       <button class="icon-btn" aria-label="Dismiss" onClick={onDismiss}>
         <Icon name="x" size={16} />

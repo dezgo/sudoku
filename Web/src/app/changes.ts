@@ -13,6 +13,7 @@ export const CHANGES: Change[] = [
     date: '2026-11-29',
     items: [
       'Coach is now the Academy. Never played Sudoku? It starts from the very beginning — the rule, your first numbers, scanning, pencil marks — with a board to try each one on, then your first puzzle. Played before? Tell it how much and it starts you further along.',
+      'Getting the Android app is clearer: one page walks you through the two steps (join the testers group, then Become a tester on Google Play).',
     ],
   },
   {

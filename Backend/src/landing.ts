@@ -136,17 +136,9 @@ const LANDING_HTML = `<!DOCTYPE html>
     </div>
 
     <h3>Android</h3>
-    <p>The Android app is in early access on Google Play. Two steps and you're in:</p>
-    <ol style="padding-left: 1.25rem; margin: 0 0 1.25rem;">
-      <li style="margin-bottom: 0.75rem;">
-        <a href="https://groups.google.com/g/apptesters26"><strong>Join the testers group</strong></a>
-        — sign in with your Google account and hit Join.
-      </li>
-      <li style="margin-bottom: 0.75rem;">
-        <a href="https://play.google.com/apps/testing/com.derekgillett.sudoku"><strong>Open the test on Google Play</strong></a>
-        — tap Become a tester, then install.
-      </li>
-    </ol>
+    <p>The Android app is in early access on Google Play.
+      <a href="https://testers.appfoundry.cc/sudoku"><strong>Get early access</strong></a>
+      — two quick steps, one button each.</p>
 
     <h3>Any phone, tablet or computer — in your browser</h3>
     <p>
