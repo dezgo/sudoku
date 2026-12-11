@@ -5,6 +5,7 @@
 // which forwards to Derek), with Reply-To set so a reply goes straight back.
 
 import type { Env } from './types';
+import { sendEmail } from './email';
 import { jsonError, jsonOk, readJson } from './http';
 import { requireAuth } from './auth';
 
@@ -72,16 +73,10 @@ async function sendFeedbackEmail(
   if (!env.FEEDBACK_TO) return;
   const who = f.signedIn ? `${f.name ?? 'No display name'} (${f.replyTo ?? 'unknown email'})` : f.replyTo ? `Not signed in — left email ${f.replyTo}` : 'Not signed in, no email left';
   const firstLine = f.message.split('\n')[0]!.slice(0, 60);
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-    body: JSON.stringify({
-      from: env.EMAIL_FROM,
+  await sendEmail(env, {
       to: [env.FEEDBACK_TO],
       ...(f.replyTo ? { reply_to: f.replyTo } : {}),
       subject: `Sudoku feedback from ${f.name ?? (f.signedIn ? 'a player' : 'someone')}: ${firstLine}`,
       text: `${f.message}\n\n— — —\nFrom: ${who}\n${f.context ? `Where: ${f.context}\n` : ''}${f.replyTo ? 'Reply to this email to answer them.' : "They can't be replied to."}`,
-    }),
   });
-  if (!res.ok) throw new Error(`Resend error ${res.status}: ${await res.text()}`);
 }

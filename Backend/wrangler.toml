@@ -61,6 +61,7 @@ directory = "./public"
 # that base URL is hardcoded in both shipped clients (APIClient.swift,
 # ApiClient.kt), so moving it would brick installed copies.
 EMAIL_FROM = "Sudoku Crew <noreply@sudokucrew.com>"
+EMAIL_API_URL = "https://postie.appfoundry.cc"
 FEEDBACK_TO = "hello@sudokucrew.com"
 # Monday usage report goes to FEEDBACK_TO unless REPORT_TO is set.
 # Accounts allowed to open sudokucrew.com/stats (user ids, comma-separated).

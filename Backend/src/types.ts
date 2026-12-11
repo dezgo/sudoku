@@ -3,6 +3,9 @@ export interface Env {
   COOP: DurableObjectNamespace;
   WATCH: DurableObjectNamespace;
   RESEND_API_KEY: string;
+  // Postie (own mail service): wrangler.toml var + secret. Unset = Resend only.
+  EMAIL_API_URL?: string;
+  EMAIL_API_KEY?: string;
   EMAIL_FROM: string;
   // Where player feedback is emailed (wrangler.toml [vars]).
   FEEDBACK_TO?: string;

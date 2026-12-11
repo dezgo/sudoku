@@ -6,6 +6,7 @@
 // finished daily, including any still coming from the old store apps).
 
 import type { Env } from './types';
+import { sendEmail } from './email';
 import { jsonError, jsonOk } from './http';
 import { requireAuth } from './auth';
 import { addDays, dateInTimezone } from './daily';
@@ -651,18 +652,12 @@ export async function sendWeeklyReport(env: Env): Promise<void> {
   const tz = env.DAILY_TIMEZONE;
   // Sent Monday morning: last Monday to yesterday (Sunday).
   const r = await buildReport(env, addDays(dateInTimezone(new Date(), tz), -1), 7);
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-    body: JSON.stringify({
-      from: env.EMAIL_FROM,
+  await sendEmail(env, {
       to: [to],
       subject: `Sudoku Crew this week: ${r.people.total} players, ${r.dailiesSolved} dailies${r.quiet.length ? `, ${r.quiet.length} gone quiet` : ''}`,
       html: renderHtml(r, tz),
       text: renderText(r, tz),
-    }),
   });
-  if (!res.ok) throw new Error(`Resend error ${res.status}: ${await res.text()}`);
 }
 
 // --- Admin API --------------------------------------------------------------
